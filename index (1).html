@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FF INJECTOR - VIP MOD</title>
+    <style>
+        :root { --ff-yellow: #ffcc00; --ff-red: #ff4444; --bg-dark: #050505; }
+        body { background-color: var(--bg-dark); color: white; font-family: 'Arial Black', Gadget, sans-serif; display: flex; flex-direction: column; align-items: center; padding: 10px; }
+        
+        .panel { width: 100%; max-width: 450px; border: 2px solid var(--ff-yellow); background: linear-gradient(180deg, #1a1a1a 0%, #000 100%); border-radius: 15px; padding: 20px; box-shadow: 0 0 30px rgba(255, 204, 0, 0.2); }
+        h2 { text-align: center; color: var(--ff-yellow); text-shadow: 2px 2px #000; font-style: italic; margin-top: 0; }
+
+        .option-card { background: rgba(255, 255, 255, 0.05); border-left: 4px solid var(--ff-yellow); margin-bottom: 12px; padding: 10px; border-radius: 5px; }
+        .desc { font-size: 11px; color: #ccc; font-family: sans-serif; margin-bottom: 8px; text-transform: uppercase; }
+
+        button { width: 100%; padding: 12px; background: var(--ff-yellow); border: none; color: black; font-weight: 900; cursor: pointer; clip-path: polygon(5% 0%, 100% 0%, 95% 100%, 0% 100%); transition: 0.2s; }
+        button:disabled { background: #444 !important; color: #888 !important; clip-path: none !important; cursor: not-allowed; }
+        button.permanent-off { background: #1a1a1a !important; color: #00ff41 !important; border: 1px solid #00ff41; }
+
+        #console-area { width: 100%; max-width: 450px; margin-top: 15px; }
+        #status-msg { background: #000; border: 1px solid #333; padding: 10px; font-family: monospace; color: var(--ff-yellow); font-size: 13px; height: 40px; }
+        #log-history { background: #000; border: 1px solid #333; height: 100px; overflow-y: auto; font-size: 10px; font-family: monospace; color: #888; padding: 5px; margin-top: 5px; }
+        
+        .progress-container { width: 100%; height: 12px; background: #222; border: 1px solid #333; }
+        .bar { width: 0%; height: 100%; background: linear-gradient(90deg, #ffcc00, #ffffff); transition: width 0.3s; }
+    </style>
+</head>
+<body>
+
+    <div class="panel">
+        <h2>PAINEL ANDROID - INJECTOR V8</h2>
+
+        <div class="option-card">
+            <label>AIM - AUXÍLIO</label>
+            <p class="desc">Ajuste de Assistência de Mira Magnética</p>
+            <button class="inject-btn" onclick="inject(this, 'Aim Auxílio', 4, 1200)">ATIVAR</button>
+        </div>
+
+        <div class="option-card">
+            <label>AIM - LOCK</label>
+            <p class="desc">Foco fixo (Lock-on)</p>
+            <button class="inject-btn" onclick="inject(this, 'Aimlock', 2, 1500)">ATIVAR</button>
+        </div>
+
+        <div class="option-card">
+            <label>AIM - AJUSTE</label>
+            <p class="desc">Calibração de Precisão estática</p>
+            <button class="inject-btn" onclick="inject(this, 'Aimjuste', 6, 1000)">ATIVAR</button>
+        </div>
+
+        <div class="option-card">
+            <label>AIM - FOV°</label>
+            <p class="desc">Campo de Visão Circular de Ação</p>
+            <button class="inject-btn" onclick="inject(this, 'Aimfov', 12, 800)">ATIVAR</button>
+        </div>
+
+        <div class="option-card">
+            <label>ULTRA BOOST</label>
+            <p class="desc">Aceleração de CPU/GPU (Alta Potência)</p>
+            <button class="inject-btn" onclick="inject(this, 'Boost', 10, 1000)">ATIVAR</button>
+        </div>
+
+        <div class="option-card">
+            <label>CLEAN CACHE</label>
+            <p class="desc">Limpeza de Arquivos Temporários</p>
+            <button id="btn-cache" onclick="cleanCache()">LIMPAR CACHE</button>
+        </div>
+    </div>
+
+    <div id="console-area">
+        <div id="status-msg">Aguardando comando do sistema...</div>
+        <div class="progress-container"><div id="p-bar" class="bar"></div></div>
+        <div id="log-history">--- HISTÓRICO DE LOGS ---<br></div>
+    </div>
+
+    <script>
+        const msg = document.getElementById('status-msg');
+        const logHistory = document.getElementById('log-history');
+        const bar = document.getElementById('p-bar');
+
+        function updateLog(text) {
+            const now = new Date().toLocaleTimeString();
+            logHistory.innerHTML = `[${now}] ${text}<br>` + logHistory.innerHTML;
+        }
+
+        // Bloqueia todos que não foram ativados ainda durante o processo
+        function lockAll() {
+            document.querySelectorAll('button').forEach(b => {
+                if(!b.classList.contains('permanent-off')) b.disabled = true;
+            });
+        }
+
+        function unlockRemaining() {
+            document.querySelectorAll('button').forEach(b => {
+                if(!b.classList.contains('permanent-off')) b.disabled = false;
+            });
+        }
+
+        function inject(btn, name, pauses, speed) {
+            lockAll();
+            bar.style.width = "0%";
+            
+            let currentStep = 0;
+            msg.innerHTML = `[!] INJETANDO: ${name.toUpperCase()}...`;
+            updateLog(`Iniciando injeção de ${name}`);
+
+            const interval = setInterval(() => {
+                currentStep++;
+                bar.style.width = (currentStep / pauses) * 100 + "%";
+
+                if (currentStep < pauses) {
+                    msg.innerHTML = `[#] ATIVANDO ${name.toUpperCase()} (${currentStep}/${pauses})`;
+                } else {
+                    clearInterval(interval);
+                    msg.innerHTML = `[✓] ${name.toUpperCase()} ATIVADO!`;
+                    updateLog(`Sucesso: ${name} injetado.`);
+                    
+                    // Configura o botão para ficar bloqueado "Para sempre"
+                    btn.innerHTML = "ATIVADO";
+                    btn.classList.add('permanent-off');
+                    
+                    setTimeout(() => {
+                        unlockRemaining();
+                        bar.style.width = "0%";
+                    }, 800);
+                }
+            }, speed);
+        }
+
+        function cleanCache() {
+            lockAll();
+            const mbLimpado = Math.floor(Math.random() * (500 - 10 + 1)) + 10;
+            
+            msg.innerHTML = `[!] LIMPANDO CACHE...`;
+            updateLog(`Varredura iniciada...`);
+
+            setTimeout(() => {
+                bar.style.width = "100%";
+                msg.innerHTML = `[✓] LIMPEZA: -${mbLimpado}MB`;
+                updateLog(`Limpeza concluída: ${mbLimpado}MB removidos.`);
+                
+                setTimeout(() => {
+                    // O botão de cache nunca recebe a classe 'permanent-off'
+                    unlockRemaining();
+                    bar.style.width = "0%";
+                }, 500);
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
